@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <!-- Configuración básica del documento -->
+  <meta charset="UTF-8">
+  <title>Evaluación Fetch Usuarios</title>
+
+  <!-- Librería SweetAlert2 para modales -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Contenedor principal de la aplicación -->
+  <main class="main">
+    <h1>👤 Gestión de Usuarios</h1>
+
+    <!-- Controles de acciones -->
+    <section class="controls">
+      <button id="btnNombres" class="btn">Listar nombres</button>
+      <button id="btnBasica" class="btn">Info básica por nombre</button>
+      <button id="btnDireccion" class="btn">Dirección por nombre</button>
+      <button id="btnAvanzada" class="btn">Info avanzada por nombre</button>
+      <button id="btnCompanias" class="btn">Compañías y catchphrase</button>
+      <button id="btnOrdenados" class="btn">Nombres ordenados</button>
+    </section>
+
+    <!-- Área donde se muestran los resultados -->
+    <div id="output"></div>
+  </main>
+
+  <!-- Lógica principal de la aplicación -->
+  <script src="app.js"></script>
+</body>
+</html>
