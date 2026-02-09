@@ -1,37 +1,88 @@
 <!DOCTYPE html>
 <html lang="es-CL">
 <head>
-  <!-- Configuración básica del documento -->
   <meta charset="UTF-8">
   <title>Evaluación Fetch Usuarios</title>
 
-  <!-- Librería SweetAlert2 para modales -->
+  <!-- SweetAlert2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  <!-- Estilos principales -->
+  <!-- Estilos -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Contenedor principal de la aplicación -->
-  <main class="main">
-    <h1>👤 Gestión de Usuarios</h1>
+  <main class="app">
 
-    <!-- Controles de acciones -->
-    <section class="controls">
-      <button id="btnNombres" class="btn">Listar nombres</button>
-      <button id="btnBasica" class="btn">Info básica por nombre</button>
-      <button id="btnDireccion" class="btn">Dirección por nombre</button>
-      <button id="btnAvanzada" class="btn">Info avanzada por nombre</button>
-      <button id="btnCompanias" class="btn">Compañías y catchphrase</button>
-      <button id="btnOrdenados" class="btn">Nombres ordenados</button>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <h2>👤 Usuarios</h2>
+
+      <button
+        id="btnCargar"
+        class="btn primary has-tooltip"
+        data-tooltip="Los usuarios ya fueron cargados. Usa Reiniciar para volver a consultar."
+      >🔄 Cargar usuarios</button>
+
+      <input
+        type="text"
+        id="filterName"
+        placeholder="Buscar por nombre..."
+        disabled
+      >
+
+      <!-- Empresas -->
+      <div class="filters filter-group">
+        <button class="filter-toggle">
+          🏢 Empresas
+          <span class="arrow">▾</span>
+        </button>
+        <div id="companyFilters" class="filter-content"></div>
+      </div>
+
+      <!-- Ciudad -->
+      <div class="filters filter-group">
+        <button class="filter-toggle">
+          📍 Ciudad
+          <span class="arrow">▾</span>
+        </button>
+        <div id="cityFilters" class="filter-content"></div>
+      </div>
+
+      <button id="btnClear" class="btn secondary">
+        🧹 Limpiar filtros
+      </button>
+
+      <button id="btnReset" class="btn secondary reset">
+        🔄 Reiniciar todo
+      </button>
+    </aside>
+
+    <!-- CONTENIDO -->
+    <section class="content">
+
+      <header class="app-header">
+        <h1>Gestión de Usuarios</h1>
+        <p id="hint" class="hint">Presiona “Cargar usuarios” para comenzar</p>
+      </header>
+
+      <p id="counter" class="counter"></p>
+
+      <div id="cards" class="cards"></div>
+
     </section>
+    
+   
 
-    <!-- Área donde se muestran los resultados -->
-    <div id="output"></div>
   </main>
 
-  <!-- Lógica principal de la aplicación -->
+  <!-- Toggle para móvil -->
+  <button id="toggleFilters" class="toggle-btn">☰</button>
+
+  <!-- Tooltip global -->
+  <div id="globalTooltip" class="global-tooltip"></div>
+
   <script src="app.js"></script>
 </body>
 </html>
+

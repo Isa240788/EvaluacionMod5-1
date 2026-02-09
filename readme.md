@@ -1,94 +1,42 @@
-# 📘 Users Service App
+# Users Filter App – Filters & Responsive Sidebar
 
-Mini aplicación web desarrollada en **JavaScript Vanilla** que consume la API pública de **JSONPlaceholder** para mostrar información de usuarios de forma interactiva, ordenada y amigable.
+Esta rama implementa el sistema completo de filtros y el sidebar responsive
+para la aplicación de usuarios.
 
-El proyecto está enfocado en **buenas prácticas**, separación de responsabilidades y una **experiencia de usuario clara**, utilizando SweetAlert para la interacción y CSS moderno para el estilo.
+## ✨ Funcionalidades agregadas
 
----
+- Filtro por nombre (input de texto)
+- Filtro por empresa (checkbox)
+- Filtro por ciudad (checkbox)
+- Filtros combinables entre sí
+- Botón "Limpiar filtros"
+- Sidebar responsive (mobile)
+- Cierre del sidebar al hacer click fuera
 
-## 🚀 Funcionalidades
+## 🧠 Lógica principal
 
-* 📋 **Listar nombres de usuarios**
-* 🔍 **Buscar usuario por nombre o parte del nombre**
-* 📧 **Mostrar información básica** (username y email)
-* 📍 **Mostrar dirección completa**
-* 🏢 **Mostrar compañía y catch phrase**
-* 📞 **Mostrar información avanzada** (contacto y compañía)
-* 🔤 **Listar nombres ordenados alfabéticamente**
+La función `aplicarFiltros()`:
 
-Todas las búsquedas se realizan de forma **flexible**, sin necesidad de escribir el nombre exacto.
+- Lee el estado del input y checkboxes
+- Filtra el array original de usuarios
+- Renderiza los resultados dinámicamente
 
----
+Los filtros se activan mediante:
 
-## 🧠 Conceptos aplicados
+- `input` en el campo de búsqueda
+- `change` en los contenedores de checkboxes
 
-* Programación orientada a objetos (clases)
-* Métodos auxiliares para evitar duplicación de código
-* Uso de `async / await` y `fetch`
-* Manipulación del DOM
-* Renderizado condicional
-* Buenas prácticas de UX/UI
+## 🧪 Cómo probar
 
----
+1. Presionar **Cargar usuarios**
+2. Usar filtros de texto, empresa y ciudad
+3. Combinar filtros
+4. Limpiar filtros para volver al estado inicial
+5. Probar comportamiento en mobile
 
-## 🛠️ Tecnologías utilizadas
+## 🛠️ Tecnologías
 
-* **HTML5**
-* **CSS3** (Flexbox, animaciones, transiciones)
-* **JavaScript ES6+**
-* **SweetAlert2**
-* **JSONPlaceholder API**
-
----
-
-## 📂 Estructura del proyecto
-
-```bash
-📁 proyecto/
-├── index.html
-├── style.css
-├── app.js
-└── README.md
-```
-
----
-
-## ▶️ Uso de la aplicación
-
-1. Abrir `index.html` en el navegador
-2. Esperar la carga automática de usuarios
-3. Utilizar los botones para interactuar:
-
-   * Algunos botones solicitan un nombre mediante un modal
-   * Otros muestran información general
-
----
-
-## 💡 Detalles de implementación
-
-* La carga de datos se realiza en el método `init()`
-* La búsqueda de usuarios se centraliza en un método auxiliar
-* El renderizado se adapta automáticamente al tipo de dato
-* Los botones incluyen animaciones sutiles para mejorar la experiencia
-
----
-
-## 🎨 Diseño y experiencia
-
-* Interfaz centrada y responsiva
-* Animaciones suaves al cargar y al hacer hover
-* Feedback visual claro para el usuario
-* Modal elegante para entradas de texto y errores
-
----
-
-## 📌 Posibles mejoras
-
-* Agregar loader mientras se cargan los datos
-* Manejo de múltiples coincidencias
-* Filtros avanzados
-* Versión mobile-first
-
----
-
-💙 *Proyecto con fines educativos.*
+- HTML5
+- CSS3 (Grid, Flexbox, Media Queries)
+- JavaScript Vanilla (ES6+)
+- API pública: JSONPlaceholder

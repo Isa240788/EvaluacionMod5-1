@@ -1,299 +1,224 @@
 'use strict';
 
-/* =====================================================
-   CANAL DE SALIDA
-   -----------------------------------------------------
-   Usamos un div como “pantalla” para mostrar resultados.
-   print() decide cómo renderizar la información:
-   - string → HTML directo
-   - objeto → pares clave/valor formateados
-   ===================================================== */
-
-const out = document.getElementById('output');
-
-const print = (data) => {
-  // Limpiamos el contenido anterior
-  out.innerHTML = '';
-
-  // Si es texto plano, lo insertamos tal cual
-  if (typeof data === 'string') {
-    out.innerHTML = data;
-    return;
-  }
-
-  // Si es un objeto, lo recorremos y lo mostramos bonito
-  out.innerHTML = Object.entries(data)
-    .map(([key, value]) => `<p><strong>${key}:</strong> ${value}</p>`)
-    .join('');
-};
-
-
-/* =====================================================
-   CLASE USERS SERVICE
-   -----------------------------------------------------
-   Encapsula:
-   - la obtención de datos (fetch)
-   - la lógica de búsqueda
-   - la presentación de resultados
-   ===================================================== */
+const cardsContainer = document.getElementById('cards');
+const filterInput = document.getElementById('filterName');
+const companyContainer = document.getElementById('companyFilters');
+const cityContainer = document.getElementById('cityFilters');
+const btnCargar = document.getElementById('btnCargar');
+const btnClear = document.getElementById('btnClear');
+const btnReset = document.getElementById('btnReset');
+const hint = document.getElementById('hint');
+const tooltip = document.getElementById('globalTooltip');
 
 class UsersService {
   constructor() {
-    // Estado interno: aquí se guardan los usuarios cargados
     this.users = [];
   }
-
-  // 👇 MÉTODO REUTILIZABLE PARA AVATAR
-  crearAvatar(user) {
-    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`;
-  }
-
-
-  /* -----------------------------------------------
-     INIT (ASINCRONÍA)
-     ------------------------------------------------
-     Separa la carga de datos del constructor.
-     Así evitamos errores si alguien usa métodos
-     antes de que el fetch termine.
-     ----------------------------------------------- */
+  
   async init() {
     const res = await fetch('https://jsonplaceholder.typicode.com/users');
     this.users = await res.json();
   }
 
-  /* =================================================
-     MÉTODO 1: LISTAR NOMBRES
-     -------------------------------------------------
-     No pide datos al usuario.
-     Recorre todo el array y muestra los nombres.
-     ================================================= */
-  listarNombres() {
-    if (this.users.length === 0) {
-      print('Usuarios no cargados');
-      return;
-    }
-
-    const nombres = this.users.map(user => user.name);
-    print(nombres.join('<br>'));
+  crearAvatar(user) {
+    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`;
   }
 
-  /* =================================================
-     MÉTODO AUXILIAR (CLAVE DEL DISEÑO)
-     -------------------------------------------------
-     Centraliza:
-     - validación de datos cargados
-     - solicitud del nombre (SweetAlert)
-     - búsqueda del usuario
-     
-     Devuelve:
-     - un usuario si lo encuentra
-     - null si falla algo
-     ================================================= */
-  async obtenerUsuarioPorNombre() {
-    // Validamos que los usuarios ya estén cargados
-    if (this.users.length === 0) {
-      print('Usuarios no cargados');
-      return null;
-    }
+  renderUsers(users) {
+    cardsContainer.innerHTML = '';
+    document.getElementById('counter').textContent =
+      `Mostrando ${users.length} de ${this.users.length} usuarios`;
 
-    // Pedimos el texto al usuario con SweetAlert
-    const { value: textoIngresado } = await Swal.fire({
-      title: 'Buscar usuario',
-      input: 'text',
-      inputLabel: 'Ingrese parte del nombre',
-      inputPlaceholder: 'Ej: leanne',
-      showCancelButton: true,
-      confirmButtonText: 'Buscar',
-      cancelButtonText: 'Cancelar'
-    });
-
-    // Cancelado o input vacío
-    if (!textoIngresado || !textoIngresado.trim()) {
-      return null;
-    }
-
-    // Normalizamos el texto para búsqueda flexible
-    const texto = textoIngresado.trim().toLowerCase();
-
-    // Buscamos TODAS las coincidencias
-    const coincidencias = this.users.filter(u =>
-      u.name.toLowerCase().includes(texto)
-    );
-
-    // Ninguna coincidencia
-    if (coincidencias.length === 0) {
-      await Swal.fire({
-        icon: 'error',
-        title: 'Usuario no encontrado',
-        text: 'No hay coincidencias con ese nombre'
-      });
-      return null;
-    }
-
-    // Varias coincidencias (UX informativa)
-    if (coincidencias.length > 1) {
-      const lista = coincidencias
-        .map((u, i) => `${i + 1}. ${u.name}`)
-        .join('<br>');
-
-      await Swal.fire({
-        icon: 'info',
-        title: 'Varios resultados encontrados',
-        html: `
-          <p>Se encontraron varios usuarios:</p>
-          ${lista}
-          <br><br>
-          <small>Se seleccionará el primero automáticamente.</small>
-        `
-      });
-    }
-
-    // Retornamos el primer usuario coincidente
-    return coincidencias[0];
-  }
-
-  renderHeaderUsuario(user) {
-    const avatar = this.crearAvatar(user);
-
-    return `
-      <div class="user-header">
-        <img src="${avatar}" alt="Avatar de ${user.name}" width="120">
+    users.forEach(user => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${this.crearAvatar(user)}">
         <h3>${user.name}</h3>
-      </div>
-    `;
+        <p>${user.address.city}</p>
+        <p>${user.company.name}</p>
+        <p>${user.email}</p>
+      `;
+      cardsContainer.appendChild(card);
+    });
   }
 
-
-  /* =================================================
-     INFO BÁSICA
-     -------------------------------------------------
-     Usa el método auxiliar.
-     Solo muestra username y email.
-     ================================================= */
-  async mostrarInfoBasicaPorNombre() {
-    const user = await this.obtenerUsuarioPorNombre();
-    if (!user) return;
-
-    print(`
-      ${this.renderHeaderUsuario(user)}
-      <p><strong>Username:</strong> ${user.username}</p>
-      <p><strong>Email:</strong> ${user.email}</p>
-    `);
+  obtenerEmpresasUnicas() {
+    return [...new Set(this.users.map(u => u.company.name))];
   }
 
-  /* =================================================
-     DIRECCIÓN
-     -------------------------------------------------
-     Renderizado manual para mejor experiencia visual.
-     ================================================= */
-  async mostrarDireccionPorNombre() {
-    const user = await this.obtenerUsuarioPorNombre();
-    if (!user) return;
-
-    const a = user.address;
-
-    print(`
-      ${this.renderHeaderUsuario(user)}
-      <h4>📍 Dirección</h4>
-      <p><strong>Calle:</strong> ${a.street}</p>
-      <p><strong>Suite:</strong> ${a.suite}</p>
-      <p><strong>Ciudad:</strong> ${a.city}</p>
-      <p><strong>ZIP:</strong> ${a.zipcode}</p>
-    `);
-  }
-
-
-  /* =================================================
-     INFO AVANZADA
-     -------------------------------------------------
-     Teléfono, web y compañía completa.
-     ================================================= */
-  async mostrarInfoAvanzadaPorNombre() {
-    const user = await this.obtenerUsuarioPorNombre();
-    if (!user) return;
-
-    const c = user.company;
-
-    print(`
-      ${this.renderHeaderUsuario(user)}
-      <h4>📞 Contacto</h4>
-      <p><strong>Teléfono:</strong> ${user.phone}</p>
-      <p><strong>Sitio web:</strong> ${user.website}</p>
-
-      <h4>🏢 Compañía</h4>
-      <p><strong>Nombre:</strong> ${c.name}</p>
-      <p><em>"${c.catchPhrase}"</em></p>
-      <p><strong>Rubro:</strong> ${c.bs}</p>
-    `);
-  }
-  /* =================================================
-    INFO SOBRE LA COMPAÑIA Y LA FRASE
-  -------------------------------------------------
-    compañía y catch phrase.
-  ================================================= */
-  async mostrarCompaniaYCatchphrasePorNombre() {
-    const user = await this.obtenerUsuarioPorNombre();
-    if (!user) return;
-
-    const c = user.company;
-
-    print(`
-      ${this.renderHeaderUsuario(user)}
-      <h4>🏢 ${c.name}</h4>
-      <p><em>"${c.catchPhrase}"</em></p>
-    `);
-  }
-
-
-
-  /* =================================================
-     NOMBRES ORDENADOS
-     -------------------------------------------------
-     map → sort → render
-     No modifica el array original.
-     ================================================= */
-  listarNombresOrdenados() {
-    if (this.users.length === 0) {
-      print('Usuarios no cargados');
-      return;
-    }
-
-    const nombres = this.users
-      .map(user => user.name)
-      .sort();
-
-    print(nombres.join('<br>'));
+  obtenerCiudadesUnicas() {
+    return [...new Set(this.users.map(u => u.address.city))];
   }
 }
 
-
-/* =====================================================
-   EVENTOS
-   -----------------------------------------------------
-   Se instancian DESPUÉS de init()
-   para asegurar que los datos ya existen.
-   ===================================================== */
-
 const svc = new UsersService();
 
-svc.init().then(() => {
+/* CARGAR */
+btnCargar.addEventListener('click', async () => {
+  cardsContainer.innerHTML = `<p>🔄 Consultando usuarios...</p>`;
+  await new Promise(r => setTimeout(r, 1200));
 
-  document.getElementById('btnNombres').onclick =
-    () => svc.listarNombres();
+  await svc.init();
+  svc.renderUsers(svc.users);
 
-  document.getElementById('btnBasica').onclick =
-    () => svc.mostrarInfoBasicaPorNombre();
+  hint.style.opacity = '0';
+  filterInput.disabled = false;
 
-  document.getElementById('btnDireccion').onclick =
-    () => svc.mostrarDireccionPorNombre();
+  renderCompanyFilters(svc.obtenerEmpresasUnicas());
+  renderCityFilters(svc.obtenerCiudadesUnicas());
 
-  document.getElementById('btnAvanzada').onclick =
-    () => svc.mostrarInfoAvanzadaPorNombre();
-
-  document.getElementById('btnCompanias').onclick = () =>
-   svc.mostrarCompaniaYCatchphrasePorNombre();
-
-
-  document.getElementById('btnOrdenados').onclick =
-    () => svc.listarNombresOrdenados();
+  btnCargar.disabled = true;
+  btnCargar.classList.add('disabled');
 });
+
+/* TOOLTIP */
+btnCargar.addEventListener('mouseenter', () => {
+  if (!btnCargar.classList.contains('disabled')) return;
+  const r = btnCargar.getBoundingClientRect();
+  tooltip.textContent = btnCargar.dataset.tooltip;
+  tooltip.style.top = `${r.top + r.height / 2}px`;
+  tooltip.style.left = `${r.right + 10}px`;
+  tooltip.classList.add('show');
+});
+
+btnCargar.addEventListener('mouseleave', () => {
+  tooltip.classList.remove('show');
+});
+
+/* RESET */
+btnReset.addEventListener('click', () => {
+  cardsContainer.innerHTML = '';
+  filterInput.value = '';
+  filterInput.disabled = true;
+  companyContainer.innerHTML = '';
+  cityContainer.innerHTML = '';
+  svc.users = [];
+
+  btnCargar.disabled = false;
+  btnCargar.classList.remove('disabled');
+
+  hint.style.opacity = '1';
+  document.getElementById('counter').textContent = '';
+});
+
+/* FILTROS */
+function renderCompanyFilters(list) {
+  companyContainer.innerHTML = '';
+  list.forEach(e => {
+    companyContainer.innerHTML += `
+      <label>
+        <input type="checkbox" value="${e}">
+        ${e}
+      </label>
+    `;
+  });
+}
+
+function renderCityFilters(list) {
+  cityContainer.innerHTML = '';
+  list.forEach(c => {
+    cityContainer.innerHTML += `
+      <label>
+        <input type="checkbox" value="${c}">
+        ${c}
+      </label>
+    `;
+  });
+}
+
+function aplicarFiltros() {
+  let resultado = [...svc.users];
+
+  // 🔍 filtro por nombre
+  const texto = filterInput.value.toLowerCase();
+  if (texto) {
+    resultado = resultado.filter(u =>
+      u.name.toLowerCase().includes(texto)
+    );
+  }
+
+  // 🏢 empresas seleccionadas
+  const empresas = [...companyContainer.querySelectorAll('input:checked')]
+    .map(cb => cb.value);
+
+  if (empresas.length) {
+    resultado = resultado.filter(u =>
+      empresas.includes(u.company.name)
+    );
+  }
+
+  // 🌍 ciudades seleccionadas
+  const ciudades = [...cityContainer.querySelectorAll('input:checked')]
+    .map(cb => cb.value);
+
+  if (ciudades.length) {
+    resultado = resultado.filter(u =>
+      ciudades.includes(u.address.city)
+    );
+  }
+
+  svc.renderUsers(resultado);
+}
+
+filterInput.addEventListener('input', aplicarFiltros);
+companyContainer.addEventListener('change', aplicarFiltros);
+cityContainer.addEventListener('change', aplicarFiltros);
+
+
+
+
+/* LIMPIAR FILTROS */
+btnClear.addEventListener('click', () => {
+  // 1️⃣ limpiar input de búsqueda
+  filterInput.value = '';
+
+  // 2️⃣ desmarcar todos los checkbox
+  document
+    .querySelectorAll('.filter-content input[type="checkbox"]')
+    .forEach(cb => cb.checked = false);
+
+  // 3️⃣ volver a mostrar todos los usuarios
+  svc.renderUsers(svc.users);
+
+  // 4️⃣ actualizar contador (ya lo hace renderUsers)
+
+
+});
+
+/* TOGGLE FILTROS */
+document.querySelectorAll('.filter-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.closest('.filter-group').classList.toggle('open');
+  });
+});
+
+/* TOGGLE SIDEBAR (RESPONSIVE) */
+const toggleBtn = document.getElementById('toggleFilters');
+const sidebar = document.querySelector('.sidebar');
+
+/* Abrir sidebar */
+toggleBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+
+  sidebar.classList.add('open');
+  document.body.classList.add('sidebar-open');
+
+  toggleBtn.classList.add('hidden');
+});
+
+
+/* Cerrar al hacer click fuera */
+document.addEventListener('click', (e) => {
+  if (
+    sidebar.classList.contains('open') &&
+    !sidebar.contains(e.target) &&
+    !toggleBtn.contains(e.target)
+  ) {
+    sidebar.classList.remove('open');
+    document.body.classList.remove('sidebar-open');
+
+    toggleBtn.classList.remove('hidden');
+  }
+});
+
